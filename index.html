@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real OTP generator</title>
+    <link rel="stylesheet" href="./style.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+
+</head>
+
+<body>
+    <div class="container">
+        <div class="step1">
+            <h1>Real OTP Generator</h1>
+            <input type="email" id="emailInput" placeholder="Enter email">
+            <button id="btnSend" onclick="sendOTP()">Send OTP</button>
+            <p id="error1"></p>
+        </div>
+
+        <div class="step2" style="display: none;">
+            <h1>Enter OTP</h1>
+            <p id="otpSent">OTP sent to:</p>
+            <input type="text" placeholder="Enter OTP" id="otpInput">
+            <p id="error2"></p>
+            <button id="btnVerify" onclick="verifyOTP()">Verify OTP</button>
+        </div>
+
+        <div class="step3" style="display: none;">
+            <h1>Email Verification</h1>
+            <span>
+                <i class="bi bi-patch-check-fill"></i>
+                <p>Email Verified</p>
+            </span>
+        </div>
+    </div>
+</body>
+
+<script>
+    emailjs.init("TyfAs1mVSGMDWll7T")
+
+    let currentOTP = "";
+
+    function sendOTP() {
+        const emailInput = document.getElementById('emailInput').value.trim();
+        const error1 = document.getElementById('error1');
+        const btnSend = document.getElementById('btnSend');
+
+        if (!emailInput.includes("@") || !emailInput.includes(".")) {
+            error1.innerText = "Enter valid email"
+            return;
+        }
+
+        error1.innerText = "";
+        btnSend.disabled = true;
+        btnSend.innerText = "sending otp";
+
+        let otp = "";
+        for (let i = 0; i < 6; i++) {
+            otp += Math.floor(Math.random() * 10);
+        }
+        currentOTP = otp;
+
+        emailjs.send("service_9k39b9p", "template_xmzv5zr", {
+            otp: otp,
+            to_email: emailInput,
+        }).then(() => {
+            document.getElementById('otpSent').innerText = "otp sent to: " + emailInput;
+            document.querySelector('.step1').style.display = "none";
+            document.querySelector('.step2').style.display = "flex";
+        }).catch(e => {
+            error1.innerText = "Error:" + e.text;
+            btnSend.disabled = false;
+            btnSend.innerText = "Send OTP";
+        });
+    }
+
+
+    function verifyOTP() {
+        const entered = document.getElementById('otpInput').value.trim();
+        const error2 = document.getElementById('error2')
+
+        if (entered.length !== 6) {
+            error2.innerText = "Enter 6 digit otp!"
+            return
+        }
+
+        if (entered === currentOTP) {
+            document.querySelector('.step2').style.display = "none";
+            document.querySelector('.step3').style.display = "flex";
+        } else {
+            error2.innerText = "Invalid OTP, please try again";
+        }
+
+    }
+</script>
+
+</html>
